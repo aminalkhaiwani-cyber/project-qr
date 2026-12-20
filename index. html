@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>منصة باركود المشاريع | م. أمين الخيواني</title>
+  <!-- مكتبة توليد الباركود -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    :root {
+      --bg-dark: #0b192c;
+      --card-bg: #0f294a;
+      --gold: #ffbc00;
+      --cyan: #0ea5e9;
+      --text-light: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-light);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 720px;
+      background: var(--card-bg);
+      border: 1px solid rgba(14, 165, 233, 0.25);
+      border-radius: 16px;
+      padding: 28px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 24px;
+      border-bottom: 1px solid rgba(255, 188, 0, 0.25);
+      padding-bottom: 16px;
+    }
+
+    header h1 {
+      color: var(--gold);
+      font-size: 1.7rem;
+      margin-bottom: 6px;
+    }
+
+    header p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 6px;
+      color: var(--cyan);
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      background: var(--bg-dark);
+      color: var(--text-light);
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    input[type="text"]:focus {
+      border-color: var(--gold);
+    }
+
+    .upload-box {
+      border: 2px dashed var(--cyan);
+      border-radius: 12px;
+      padding: 28px 16px;
+      text-align: center;
+      cursor: pointer;
+      background: rgba(11, 25, 44, 0.6);
+      transition: 0.3s;
+      margin-bottom: 16px;
+    }
+
+    .upload-box:hover {
+      border-color: var(--gold);
+      background: rgba(14, 165, 233, 0.08);
+    }
+
+    .upload-box input {
+      display: none;
+    }
+
+    .preview-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .preview-grid img {
+      width: 100%;
+      height: 100px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 188, 0, 0.4);
+    }
+
+    .btn {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--gold), #e5a700);
+      color: #0b192c;
+      font-size: 1.05rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.25s;
+    }
+
+    .btn:hover {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      background: transparent;
+      border: 1px solid var(--cyan);
+      color: var(--cyan);
+      margin-top: 10px;
+    }
+
+    #status {
+      text-align: center;
+      margin-top: 14px;
+      font-size: 0.95rem;
+      color: var(--gold);
+      min-height: 24px;
+    }
+
+    .result-box {
+      display: none;
+      margin-top: 24px;
+      padding: 20px;
+      background: var(--bg-dark);
+      border-radius: 12px;
+      border: 1px solid var(--gold);
+      text-align: center;
+    }
+
+    #qrcode {
+      display: inline-block;
+      padding: 12px;
+      background: #ffffff;
+      border-radius: 10px;
+      margin: 14px 0;
+    }
+
+    .share-link {
+      word-break: break-all;
+      font-size: 0.85rem;
+      color: var(--cyan);
+      margin-bottom: 12px;
+      display: block;
+    }
+
+    /* وضع عرض المعرض عند مسح الباركود */
+    #viewerSection {
+      display: none;
+    }
+
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      margin-top: 16px;
+    }
+
+    .gallery-grid img {
+      width: 100%;
+      border-radius: 12px;
+      border: 2px solid rgba(255, 188, 0, 0.35);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+    }
+
+    footer {
+      margin-top: 24px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+
+    footer span {
+      color: var(--gold);
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <header>
+      <h1>منصة باركود المشاريع الطلابية</h1>
+      <p>ارفع صورة أو عدة صور لمشروعك وحوّلها فوراً إلى QR Code يعمل من أي هاتف</p>
+    </header>
+
+    <!-- واجهة الرفع وإنشاء الباركود -->
+    <div id="creatorSection">
+      <div class="form-group">
+        <label for="projectTitle">اسم المشروع أو الطالب:</label>
+        <input type="text" id="projectTitle" placeholder="مثال: مشروع الأمن السيبراني - م. أمين الخيواني" />
+      </div>
+
+      <label class="upload-box" for="imageInput">
+        <strong>اضغط هنا لاختيار صورة أو عدة صور من جهازك</strong>
+        <p style="color: var(--text-muted); margin-top: 6px; font-size: 0.85rem;">يدعم JPG, PNG, WEBP</p>
+        <input type="file" id="imageInput" accept="image/*" multiple />
+      </label>
+
+      <div class="preview-grid" id="previewGrid"></div>
+
+      <button class="btn" id="generateBtn" onclick="processUpload()">رفع الصور وتوليد الباركود (QR)</button>
+      <div id="status"></div>
+
+      <div class="result-box" id="resultBox">
+        <h3 style="color: var(--gold);">تم إنشاء الباركود بنجاح!</h3>
+        <div id="qrcode"></div>
+        <a id="shareLink" class="share-link" href="#" target="_blank"></a>
+        <button class="btn" onclick="downloadQR()">تحميل صورة الباركود (PNG)</button>
+        <button class="btn btn-secondary" onclick="resetForm()">إنشاء باركود لمشروع جديد</button>
+      </div>
+    </div>
+
+    <!-- واجهة عرض الصور عند مسح الباركود -->
+    <div id="viewerSection">
+      <h2 id="viewTitle" style="color: var(--gold); text-align: center; margin-bottom: 8px;"></h2>
+      <p style="text-align: center; color: var(--text-muted); font-size: 0.9rem;">تم فتح هذه الصور عبر مسح الباركود</p>
+      <div class="gallery-grid" id="galleryGrid"></div>
+      <button class="btn btn-secondary" style="margin-top: 20px;" onclick="window.location.href = window.location.pathname;">
+        رفع مشروع جديد
+      </button>
+    </div>
+  </div>
+
+  <footer>
+    تم التطوير والتصميم بواسطة <span>المطور أبو كميل الخيواني | مهندس أمين الخيواني</span>
+  </footer>
+
+  <script>
+    const IMGBB_API_KEY = "Aad5b31ae1a525dd04cf57a1b35222b8";
+
+    const imageInput = document.getElementById('imageInput');
+    const previewGrid = document.getElementById('previewGrid');
+    const statusEl = document.getElementById('status');
+    let selectedFiles = [];
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const params = new URLSearchParams(window.location.search);
+      const data = params.get('data');
+
+      if (data) {
+        try {
+          const decoded = JSON.parse(decodeURIComponent(escape(atob(data))));
+          showViewerMode(decoded.title, decoded.imgs);
+        } catch (e) {
+          console.error("خطأ في قراءة بيانات الباركود:", e);
+        }
+      }
+    });
+
+    imageInput.addEventListener('change', (e) => {
+      selectedFiles = Array.from(e.target.files);
+      previewGrid.innerHTML = '';
+
+      selectedFiles.forEach(file => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = document.createElement('img');
+          img.src = ev.target.result;
+          previewGrid.appendChild(img);
+        };
+        reader.readAsDataURL(file);
+      });
+    });
+
+    async function processUpload() {
+      if (selectedFiles.length === 0) {
+        statusEl.textContent = "يرجى اختيار صورة واحدة على الأقل!";
+        return;
+      }
+
+      const title = document.getElementById('projectTitle').value.trim() || "مشروع طلابي";
+      const btn = document.getElementById('generateBtn');
+      btn.disabled = true;
+      const uploadedUrls = [];
+
+      try {
+        for (let i = 0; i < selectedFiles.length; i++) {
+          statusEl.textContent = `جاري رفع الصورة ${i + 1} من ${selectedFiles.length}...`;
+          const formData = new FormData();
+          formData.append('image', selectedFiles[i]);
+
+          const res = await fetch(`https://api.imgbb.com/1/upload?key=${IMGBB_API_KEY}`, {
+            method: 'POST',
+            body: formData
+          });
+
+          const json = await res.json();
+          if (json.success) {
+            uploadedUrls.push(json.data.url);
+          } else {
+            throw new Error(json.error?.message || "فشل الرفع");
+          }
+        }
+
+        let finalUrl = "";
+        if (uploadedUrls.length === 1) {
+          finalUrl = uploadedUrls[0];
+        } else {
+          const payload = btoa(unescape(encodeURIComponent(JSON.stringify({
+            title: title,
+            imgs: uploadedUrls
+          }))));
+          finalUrl = `${window.location.origin}${window.location.pathname}?data=${payload}`;
+        }
+
+        showQRResult(finalUrl);
+        statusEl.textContent = "تم الرفع وتوليد الباركود بنجاح!";
+      } catch (err) {
+        statusEl.textContent = "حدث خطأ أثناء الرفع: " + err.message;
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function showQRResult(url) {
+      const qrContainer = document.getElementById('qrcode');
+      qrContainer.innerHTML = '';
+
+      new QRCode(qrContainer, {
+        text: url,
+        width: 220,
+        height: 220,
+        colorDark: "#0b192c",
+        colorLight: "#ffffff",
+        correctLevel: QRCode.CorrectLevel.H
+      });
+
+      const linkEl = document.getElementById('shareLink');
+      linkEl.href = url;
+      linkEl.textContent = url;
+
+      document.getElementById('resultBox').style.display = 'block';
+    }
+
+    function showViewerMode(title, imgs) {
+      document.getElementById('creatorSection').style.display = 'none';
+      document.getElementById('viewerSection').style.display = 'block';
+      document.getElementById('viewTitle').textContent = title;
+
+      const gallery = document.getElementById('galleryGrid');
+      gallery.innerHTML = '';
+      imgs.forEach(src => {
+        const img = document.createElement('img');
+        img.src = src;
+        gallery.appendChild(img);
+      });
+    }
+
+    function downloadQR() {
+      const canvas = document.querySelector('#qrcode canvas');
+      if (!canvas) return;
+      const link = document.createElement('a');
+      link.download = 'project-qrcode.png';
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    }
+
+    function resetForm() {
+      selectedFiles = [];
+      imageInput.value = '';
+      previewGrid.innerHTML = '';
+      document.getElementById('projectTitle').value = '';
+      document.getElementById('resultBox').style.display = 'none';
+      statusEl.textContent = '';
+    }
+  </script>
+</body>
+</html>
